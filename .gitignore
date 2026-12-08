@@ -1,0 +1,63 @@
+# === Android / Gradle / Kotlin ===
+*.iml
+.gradle/
+/local.properties
+/.idea/
+*.hprof
+.DS_Store
+/build/
+*/build/
+**/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+bin/
+gen/
+out/
+release/
+
+# Keystores & Signing
+*.jks
+*.keystore
+keystore.properties
+
+# === NDK / CMake ===
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.o
+*.so.dbg
+
+# === Python (host-bridge) ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+
+# === Test Artifacts / Captures / Exports ===
+*.pcap
+*.pcapng
+*.log
+exports/
+captures/
+
+# === OS / Editors ===
+Thumbs.db
+Desktop.ini
+.vscode/
+*.swp
+*.swo
+*~

@@ -1,0 +1,42 @@
+# 🔍 WiFiLens
+
+**Aplicativo Android para Engenharia e Garantia de Qualidade (QA) de conectividade Wi-Fi**, projetado para tornar visíveis em tempo real comportamentos de rede normalmente ocultos em logs de texto.
+
+## Arquitetura Dual-Mode
+
+- **Modo Padrão (SDK — sem Root):** opera em qualquer dispositivo Android comercial (API 30+), utilizando APIs oficiais (`WifiManager`, `ConnectivityManager`, `WifiAwareManager`, `WifiRttManager`, `VpnService`) e `libiperf` embarcado via NDK.
+- **Modo Engenharia (Ponte ADB / Privilegiado):** ativado automaticamente via `adb reverse tcp:9090` (`ws://127.0.0.1:9090`) com o agente host Python (`bridge_agent.py`) ou em builds `userdebug`/System App, desbloqueando telemetria de baixo nível (SAR, handshake EAP, 802.11r/k/v, CSA/DFS, clientes MHS/SoftAP e captura OTA sincronizada com `tshark` e `nmap`).
+
+## Estrutura Planejada do Repositório
+
+```text
+WiFiLens/
+├── app/                          # Host Android, Hilt DI, Navigation e ForegroundService
+├── core/
+│   ├── model/                    # Data classes puras (WifiSnapshot, TimelineEvent, MloLink, SarState)
+│   ├── data/                     # Room DB (buffer de sessão), Exportadores CSV/JSON
+│   ├── network-sdk/              # Wrappers: WifiManager, ConnectivityManager, Aware, RTT, TDLS
+│   ├── engineering-bridge/       # Cliente WebSocket para ponte ADB + Parsers de log
+│   └── iperf-ndk/                # Código C/C++ (CMake), libiperf e ponte JNI para Kotlin
+├── feature/
+│   ├── dashboard/                # Barra de badges fixa + Gráfico da Timeline Unificada (Vico)
+│   ├── active-tests/             # Runner iPerf3, Ping v4/v6 paralelo, COEX (BLE) e Stress Loops
+│   └── proximity/                # Telas de controle para Wi-Fi Aware (NAN), P2P e RTT
+├── host-bridge/                  # Agente Python (bridge_agent.py) para Modo Engenharia via ADB
+└── docs/
+    ├── SPECIFICATION.md          # Especificação Técnica e Arquitetura completa
+    └── BACKLOG.md                # Backlog estruturado por épicos (E0–E8), decisões e riscos
+```
+
+## Stack Tecnológica
+
+- **Android / UI:** Kotlin, Jetpack Compose, Material 3, **Vico** (gráficos em tempo real)
+- **Concorrência & DI:** Kotlin Coroutines, `StateFlow` / `SharedFlow`, Hilt
+- **Persistência & Export:** Room (batching) + `kotlinx.serialization` (streaming CSV/JSON)
+- **Nativo (NDK):** CMake + `libiperf` (`.so` para `arm64-v8a` / `armeabi-v7a`) + JNI
+- **Host Bridge:** Python + WebSocket (`adb reverse tcp:9090`) + `tshark` / `nmap`
+
+## Documentação
+
+- [Especificação Técnica e Arquitetura](docs/SPECIFICATION.md)
+- [Backlog e Roadmap do Projeto](docs/BACKLOG.md)
