@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema do host: segue o modo claro/escuro do sistema, igual ao tema Compose.
+         A UI real e definida em Compose (Material 3); este tema cobre apenas a janela. -->
+    <style name="Theme.WiFiLens" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

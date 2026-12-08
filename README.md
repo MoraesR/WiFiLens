@@ -40,3 +40,28 @@ WiFiLens/
 
 - [Especificação Técnica e Arquitetura](docs/SPECIFICATION.md)
 - [Backlog e Roadmap do Projeto](docs/BACKLOG.md)
+
+## Como construir
+
+### Pré-requisitos
+
+| Item | Versão | Observação |
+| :--- | :--- | :--- |
+| Android Studio | atual | gera o Gradle wrapper no primeiro *sync* |
+| JDK | 17+ (o JBR do Studio serve) | para build por linha de comando: `JAVA_HOME` apontando para ele |
+| Android SDK Platform | API 37 (`compileSdk`) | instalado via SDK Manager |
+| NDK + CMake | — | **só para o `:core:iperf-ndk` (E3)**; o módulo compila sem eles hoje |
+
+### Primeiro build
+
+1. Abra a pasta `WiFiLens/` no Android Studio (o wrapper ja esta versionado).
+2. O Studio cria o `local.properties` com `sdk.dir` apontando para o seu SDK.
+3. `./gradlew :app:assembleDebug`
+
+### Versões
+
+Todas as versões ficam centralizadas em [`gradle/libs.versions.toml`](gradle/libs.versions.toml) —
+Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21, KSP 2.3.15, Hilt 2.61, Room 2.8.5, Compose BOM 2026.09.00 e Vico 3.4.0.
+
+Os níveis de SDK também vêm do catálogo: `compileSdk = 37` (plataforma já instalada na máquina),
+`targetSdk = 36` e `minSdk = 30`, conforme `RNF-01`.

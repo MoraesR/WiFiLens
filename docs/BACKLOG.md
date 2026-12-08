@@ -18,31 +18,31 @@ flowchart LR
 > **Requisitos:** `RNF-01`, `RNF-02`, `RNF-03`, `RNF-04`
 
 - [x] **E0.1** Criar documentação técnica no Databook e inicializar repositório Git em `WiFiLens`.
-- [ ] **E0.2** Configurar projeto Android multi-módulo Gradle (Kotlin DSL + Version Catalog `libs.versions.toml`): `:app`, `:core:model`, `:core:data`, `:core:network-sdk`, `:core:engineering-bridge`, `:core:iperf-ndk`, `:feature:dashboard`, `:feature:active-tests`, `:feature:proximity`.
-- [ ] **E0.3** Configurar `compileSdk = 35/36`, `targetSdk = 35`, `minSdk = 30` (Android 11) com guards de versão (`Build.VERSION.SDK_INT`) para degradação graciosa (`RNF-01`).
-- [ ] **E0.4** Configurar **Hilt** com módulos preparados para alternância limpa entre *Modo Padrão* e *Modo Engenharia* (`RNF-02`).
-- [ ] **E0.5** Modelar entidades puras em `:core:model` (`WifiSnapshot`, `LinkL3State`, `MloLink`, `TimelineEvent`, `SarState`, `SessionMetadata`, `ManualTag`).
-- [ ] **E0.6** Implementar `:core:data` com **Room** (gravação em lotes/batching para evitar OOM em sessões longas) e contratos de repositório.
-- [ ] **E0.7** Implementar `TelemetryForegroundService` (`RNF-03`) com notificação persistente, controle de ciclo de vida de sessão e motor de fusão via `merge()` carimbando `System.currentTimeMillis()` (UTC ms) + `SystemClock.elapsedRealtimeNanos()`.
-- [ ] **E0.8** Implementar fluxo de permissões runtime (Android 11–16): `ACCESS_FINE_LOCATION`, `NEARBY_WIFI_DEVICES`, `BLUETOOTH_SCAN`, `POST_NOTIFICATIONS` e `FOREGROUND_SERVICE_DATA_SYNC`.
+- [x] **E0.2** Configurar projeto Android multi-módulo Gradle (Kotlin DSL + Version Catalog `libs.versions.toml`): `:app`, `:core:model`, `:core:data`, `:core:network-sdk`, `:core:engineering-bridge`, `:core:iperf-ndk`, `:feature:dashboard`, `:feature:active-tests`, `:feature:proximity`.
+- [x] **E0.3** Configurar `compileSdk = 35/36`, `targetSdk = 35`, `minSdk = 30` (Android 11) com guards de versão (`Build.VERSION.SDK_INT`) para degradação graciosa (`RNF-01`).
+- [x] **E0.4** Configurar **Hilt** com módulos preparados para alternância limpa entre *Modo Padrão* e *Modo Engenharia* (`RNF-02`).
+- [x] **E0.5** Modelar entidades puras em `:core:model` (`WifiSnapshot`, `LinkL3State`, `MloLink`, `TimelineEvent`, `SarState`, `SessionMetadata`, `ManualTag`).
+- [x] **E0.6** Implementar `:core:data` com **Room** (gravação em lotes/batching para evitar OOM em sessões longas) e contratos de repositório.
+- [x] **E0.7** Implementar `TelemetryForegroundService` (`RNF-03`) com notificação persistente, controle de ciclo de vida de sessão e motor de fusão via `merge()` carimbando `System.currentTimeMillis()` (UTC ms) + `SystemClock.elapsedRealtimeNanos()`.
+- [x] **E0.8** Implementar fluxo de permissões runtime (Android 11–16): `ACCESS_FINE_LOCATION`, `NEARBY_WIFI_DEVICES`, `BLUETOOTH_SCAN`, `POST_NOTIFICATIONS` e `FOREGROUND_SERVICE_DATA_SYNC`.
 
 ### Épico E1 — Telemetria L2/L3, Wi-Fi 7 (802.11be) e MLO (Modo Padrão)
 > **Requisitos:** `RF-01`, `RF-02`, `RF-03`, `RF-04`, `RF-05`, `RF-06`, `RF-07`, `RF-08`
 
-- [ ] **E1.1 (`RF-01`)** Coletor de link L2 em `:core:network-sdk` via `WifiManager` + `ConnectivityManager.NetworkCallback`: SSID, BSSID, RSSI (dBm), frequência (MHz), canal, largura de canal (20/40/80/160/320 MHz), padrão Wi-Fi (802.11n/ac/ax/be) e Tx/Rx Link Speed (Mbps).
-- [ ] **E1.2 (`RF-02`)** Scanner de Espectro (`ScanResult`) com indicação de canal, sobreposição espectral, segurança (WPA2, WPA3-SAE, OWE, Enterprise) e parsing de Information Elements (IEs) para 802.11k/v/r.
-- [ ] **E1.3 (`RF-03`)** Log cronológico (timestamp ms) de transições de estado da interface Wi-Fi (`SupplicantState` / `NetworkCallback`).
-- [ ] **E1.4 (`RF-04`, `RF-05`)** Parser de `LinkProperties` detectando pilha ativa (**Dual-Stack**, **IPv4-only**, **IPv6-only**, **NAT64/CLAT**), listando IPv4, IPv6 Global, IPv6 Link-Local, Gateway, DNS e interfaces (`wlan0`, `v4-wlan0`).
-- [ ] **E1.5 (`RF-06`)** Runner de validação paralela **IPv4 vs. IPv6** (pings simultâneos e resolução DNS A/AAAA), exibindo latência e perda de pacotes separadamente.
-- [ ] **E1.6 (`RF-07`, `RF-08`)** Suporte **Wi-Fi 7 (802.11be) & MLO** (Android 14/15+): badge Wi-Fi 7, largura até 320 MHz, `apMldMacAddress` e lista de links afiliados (`getAffiliatedMloLinks`) com RSSI, canal e Link Speed individuais.
+- [x] **E1.1 (`RF-01`)** Coletor de link L2 em `:core:network-sdk` via `WifiManager` + `ConnectivityManager.NetworkCallback`: SSID, BSSID, RSSI (dBm), frequência (MHz), canal, largura de canal (20/40/80/160/320 MHz), padrão Wi-Fi (802.11n/ac/ax/be) e Tx/Rx Link Speed (Mbps).
+- [x] **E1.2 (`RF-02`)** Scanner de Espectro (`ScanResult`) com indicação de canal, sobreposição espectral, segurança (WPA2, WPA3-SAE, OWE, Enterprise) e parsing de Information Elements (IEs) para 802.11k/v/r.
+- [x] **E1.3 (`RF-03`)** Log cronológico (timestamp ms) de transições de estado da interface Wi-Fi (`SupplicantState` / `NetworkCallback`).
+- [x] **E1.4 (`RF-04`, `RF-05`)** Parser de `LinkProperties` detectando pilha ativa (**Dual-Stack**, **IPv4-only**, **IPv6-only**, **NAT64/CLAT**), listando IPv4, IPv6 Global, IPv6 Link-Local, Gateway, DNS e interfaces (`wlan0`, `v4-wlan0`).
+- [x] **E1.5 (`RF-06`)** Runner de validação paralela **IPv4 vs. IPv6** (pings simultâneos e resolução DNS A/AAAA), exibindo latência e perda de pacotes separadamente.
+- [x] **E1.6 (`RF-07`, `RF-08`)** Suporte **Wi-Fi 7 (802.11be) & MLO** (Android 14/15+): badge Wi-Fi 7, largura até 320 MHz, `apMldMacAddress` e lista de links afiliados (`getAffiliatedMloLinks`) com RSSI, canal e Link Speed individuais.
 
 ### Épico E2 — Dashboard, Barra de Status Fixa, Timeline Unificada e Exportação
 > **Requisitos:** `RF-29`, `RF-30`, `RF-31`, `RF-32`, `RNF-04`
 
-- [ ] **E2.1 (`RF-29`)** Barra de Status Fixa no topo com badges dinâmicos reativos: `[Wi-Fi 7]`, `[MLO]`, `[Dual-Stack / v4 / v6]`, `[Passpoint]`, `[SAR: ON/OFF]`, `[ADB Bridge]`.
-- [ ] **E2.2 (`RF-30`)** Gráfico em tempo real com **Vico** plotando **RSSI + Latência/Throughput** com throttling de 250 ms (`RNF-04`) e marcadores verticais coloridos para eventos críticos (**CSA**, **Roaming**, **SAR**, **Queda L3**).
-- [ ] **E2.3 (`RF-31`)** Botões de **Marcação Manual Rápida** (*"Entrou na caixa RF"*, *"Interferência ligada"*, tag customizada) gravando timestamp sincronizado na timeline.
-- [ ] **E2.4 (`RF-32`)** Exportadores streaming em **CSV** e **JSON** (`kotlinx.serialization`) com timestamps UTC em ms para cruzamento com `adb logcat` e Wireshark, com compartilhamento via `FileProvider`.
+- [x] **E2.1 (`RF-29`)** Barra de Status Fixa no topo com badges dinâmicos reativos: `[Wi-Fi 7]`, `[MLO]`, `[Dual-Stack / v4 / v6]`, `[Passpoint]`, `[SAR: ON/OFF]`, `[ADB Bridge]`.
+- [~] **E2.2 (`RF-30`)** *(parcial: gráfico RSSI+latência em Canvas entregue; falta a troca por Vico e os marcadores verticais de evento)* Gráfico em tempo real com **Vico** plotando **RSSI + Latência/Throughput** com throttling de 250 ms (`RNF-04`) e marcadores verticais coloridos para eventos críticos (**CSA**, **Roaming**, **SAR**, **Queda L3**).
+- [x] **E2.3 (`RF-31`)** Botões de **Marcação Manual Rápida** (*"Entrou na caixa RF"*, *"Interferência ligada"*, tag customizada) gravando timestamp sincronizado na timeline.
+- [x] **E2.4 (`RF-32`)** Exportadores streaming em **CSV** e **JSON** (`kotlinx.serialization`) com timestamps UTC em ms para cruzamento com `adb logcat` e Wireshark, com compartilhamento via `FileProvider`.
 - [ ] **E2.5 (`RNF-04`)** Perfilamento de CPU/memória (30 min contínuos) garantindo overhead < 5% de CPU e zero impacto em medições cKPI.
 
 ### Épico E3 — Motor iPerf3 Nativo (NDK) e Testes Ativos (KPI, COEX, Estresse)

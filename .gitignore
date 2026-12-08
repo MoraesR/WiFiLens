@@ -61,3 +61,7 @@ Desktop.ini
 *.swp
 *.swo
 *~
+
+# Excecao: Makefiles das fontes nativas vendorizadas (libiperf, E3.1)
+!core/iperf-ndk/src/main/cpp/**/Makefile
+!core/iperf-ndk/src/main/cpp/**/Makefile.*

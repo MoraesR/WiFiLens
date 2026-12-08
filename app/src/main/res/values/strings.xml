@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WiFiLens</string>
+
+    <string name="telemetry_channel_name">Sessão de telemetria</string>
+    <string name="telemetry_notification_title">WiFiLens coletando telemetria</string>
+    <string name="telemetry_notification_text">Timeline, ping v4/v6 e eventos L2/L3 em captura</string>
+    <string name="telemetry_notification_stop">Encerrar</string>
+
+    <string name="permissions_title">Permissões necessárias</string>
+    <string name="permissions_rationale">O WiFiLens precisa de localização e dispositivos próximos para ler SSID, BSSID e resultados de scan. Sem elas o Android oculta esses campos.</string>
+    <string name="permissions_grant">Conceder</string>
+
+    <string name="export_share_title">Exportar sessão</string>
+</resources>
