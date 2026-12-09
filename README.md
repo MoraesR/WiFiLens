@@ -25,7 +25,7 @@ WiFiLens/
 ├── host-bridge/                  # Agente Python (bridge_agent.py) para Modo Engenharia via ADB
 └── docs/
     ├── SPECIFICATION.md          # Especificação Técnica e Arquitetura completa
-    └── BACKLOG.md                # Backlog estruturado por épicos (E0–E8), decisões e riscos
+    └── BACKLOG.md                # Backlog estruturado por épicos (E0–E10), decisões e riscos
 ```
 
 ## Stack Tecnológica
@@ -38,8 +38,11 @@ WiFiLens/
 
 ## Documentação
 
-- [Especificação Técnica e Arquitetura](docs/SPECIFICATION.md)
-- [Backlog e Roadmap do Projeto](docs/BACKLOG.md)
+- [Especificação Técnica e Arquitetura](docs/SPECIFICATION.md) — requisitos `RF-01`–`RF-32`, `RNF-01`–`RNF-04` e arquitetura Dual-Mode
+- [Backlog de Execução](docs/BACKLOG.md) — épicos `E0`–`E10`, decisões `D1`–`D13` e riscos `R1`–`R10`
+
+> ⚠️ Os dois arquivos em `docs/` são **espelhos gerados**. A fonte da verdade é o Databook
+> (Obsidian), vault `Databook`, pasta `Projetos/WiFiLens` — edite a nota original, não o espelho.
 
 ## Como construir
 

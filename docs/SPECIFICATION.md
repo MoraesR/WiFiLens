@@ -1,4 +1,17 @@
-# Especificação Técnica e Arquitetura: WiFiLens (App Android para Testes de Wi-Fi QA)
+# WiFiLens — Especificação Técnica e Arquitetura (Dual-Mode)
+
+> ⚠️ **Documento espelhado.** A fonte da verdade é o Databook (Obsidian), vault `Databook`,
+> pasta `Projetos/WiFiLens`. Este arquivo é gerado a partir de lá — edite a nota original,
+> não este espelho. Última geração: **2026-12-09**, commit de referência `ae4b7d3`.
+
+Aplicativo Android para Engenharia e QA de conectividade Wi-Fi. Descreve o **alvo** do
+projeto: requisitos `RF-01`–`RF-32`, `RNF-01`–`RNF-04`, arquitetura Dual-Mode, integração
+NDK e Ponte ADB. O estado de execução fica em [BACKLOG.md](BACKLOG.md).
+
+
+> 🔄 **Alinhada ao build real em 2026-12-09** (commit `ae4b7d3`, tarefa `E9.6`). Ver §7.
+
+---
 
 ## 1. Visão Geral
 
@@ -89,7 +102,9 @@ O aplicativo opera em **Arquitetura Dual-Mode**:
 
 ## 4. Requisitos Não Funcionais (RNF)
 
-* **RNF-01 (Compatibilidade de SDK):** Target SDK Android 15/16 (API 35/36) com retrocompatibilidade mínima até Android 11 (API 30), degradando graciosamente features de versões mais novas.
+* **RNF-01 (Compatibilidade de SDK):** `compileSdk 37` e `targetSdk 36`, com retrocompatibilidade mínima até **Android 11 (API 30)**, degradando graciosamente features de versões mais novas.
+  * **Piso (`minSdk 30`) é contratual** — não sobe sem revisão desta especificação.
+  * **Teto (`compileSdk` / `targetSdk`) acompanha a plataforma instalada** na máquina de build, desde que todo uso de API nova continue protegido por guard em `DeviceCapabilities`.
 * **RNF-02 (Arquitetura Dual-Mode):** Operar em Modo Padrão (SDK) em qualquer aparelho e habilitar o Modo Engenharia automaticamente ao detectar ponte ADB ou permissões privilegiadas.
 * **RNF-03 (Execução em Background):** Coleta de telemetria e testes longos devem rodar em `ForegroundService` para evitar suspensão com a tela bloqueada.
 * **RNF-04 (Baixo Overhead):** Polling de telemetria e renderização de gráficos não devem exceder 5% de CPU nem impactar medições de throughput cKPI.
@@ -98,7 +113,35 @@ O aplicativo opera em **Arquitetura Dual-Mode**:
 
 ## 5. Arquitetura Técnica
 
-### 5.1. Estrutura de Módulos (Gradle / Clean Architecture)
+### 5.1. Diagrama de Fluxo Dual-Mode
+
+```mermaid
+flowchart LR
+    subgraph Android["📱 Dispositivo Android (WiFiLens)"]
+        SDK[":core:network-sdk<br>WifiManager / ConnectivityManager<br>Aware / RTT / TDLS"]
+        NDK[":core:iperf-ndk<br>libiperf.so + JNI callbackFlow"]
+        BR[":core:engineering-bridge<br>WebSocket Client ws://127.0.0.1:9090"]
+        SVC["ForegroundService<br>Motor da Timeline (merge + UTC ms)"]
+        DB[":core:data<br>Room DB + Export CSV/JSON"]
+        UI[":feature:dashboard / active-tests / proximity<br>Jetpack Compose + Vico (throttle 250ms)"]
+
+        SDK --> SVC
+        NDK --> SVC
+        BR --> SVC
+        SVC --> DB
+        SVC --> UI
+    end
+
+    subgraph Host["💻 Host PC (Modo Engenharia)"]
+        PY["bridge_agent.py<br>adb logcat / dumpsys wifi / ip neigh"]
+        EXT["tshark (OTA) + Nmap (-oX)"]
+        PY <--> EXT
+    end
+
+    PY <-->|"adb reverse tcp:9090"| BR
+```
+
+### 5.2. Estrutura de Módulos (Gradle / Clean Architecture)
 
 ```text
 WiFiLens/
@@ -116,25 +159,59 @@ WiFiLens/
 └── host-bridge/                  # Agente Python (bridge_agent.py) para Modo Engenharia via ADB
 ```
 
-### 5.2. Stack Tecnológica
+> 📌 **Estado real:** os 9 módulos Gradle existem e compilam. `:core:iperf-ndk` tem apenas o esqueleto (`CMakeLists.txt` e JNI, com `externalNativeBuild` comentado), `:feature:active-tests` e `:feature:proximity` estão vazios, e `host-bridge/` ainda não foi criado. O status por módulo é mantido no [Backlog v2](BACKLOG.md), não aqui.
+>
+> Uma diferença em relação ao desenho original: o **`TelemetryEngine` vive em `:app`**, e não num módulo `core`. Se estivesse no core, `:feature:dashboard` passaria a depender dele — e a feature dependeria do serviço. Mantendo a feature sem estado, ela permanece previewável sem Wi-Fi.
+
+### 5.3. Stack Tecnológica
 * **UI:** Jetpack Compose + Material 3.
 * **Gráficos:** **Vico** (nativa para Compose, baixo consumo de CPU e suporte a marcadores verticais).
 * **Concorrência:** Kotlin Coroutines + `StateFlow` / `SharedFlow`.
 * **DI:** Hilt (alternância limpa entre *Modo Padrão* e *Modo Engenharia*).
 * **Persistência e Export:** Room (gravação em lotes para evitar OOM) + `kotlinx.serialization` (streaming CSV/JSON).
 
-### 5.3. Integração NDK do iPerf3 (`:core:iperf-ndk`)
+#### 5.3.1. Versões fixadas
+
+Centralizadas em `gradle/libs.versions.toml`.
+
+| Componente | Versão | Nota |
+| :--- | :--- | :--- |
+| Gradle | 9.9.3 | wrapper versionado no repositório |
+| AGP | 9.5.3 | **traz suporte a Kotlin embutido** — o plugin `kotlin-android` não é aplicado |
+| Kotlin | **2.4.21** | 🔒 travado — ver abaixo |
+| KSP | 2.3.15 | versionamento independente do Kotlin |
+| Hilt | 2.61 | |
+| Room | 2.8.5 | |
+| Compose BOM | **2026.09.00** | 🔒 travado — ver abaixo |
+| Vico | 3.4.0 | declarado; adoção pendente (`E2.2`) |
+| OkHttp | 5.5.1 | reservado para a Ponte ADB (`E7`) |
+| `compileSdk` | 37 | |
+| `targetSdk` | 36 | |
+| `minSdk` | 30 | Android 11, conforme `RNF-01` |
+
+#### 5.3.2. Travas de versão ativas
+
+Duas versões estão **deliberadamente abaixo da mais recente**. Subir qualquer uma sem resolver a causa quebra o build.
+
+| Trava | Causa | Condição para destravar |
+| :--- | :--- | :--- |
+| **Kotlin em 2.4.21** (não 2.5.0) | Hilt 2.61 não lê metadata do Kotlin 2.5: `[Hilt] Metadata version 2.5.0, maximum supported 2.4.0` | Versão do Hilt que aceite metadata 2.5 |
+| **Compose BOM em 2026.09.00** (não 2026.12) | Compose 1.13.x exige `compileSdk ≥ 37.1`; a máquina de build tem 37.0 | `compileSdk` 37.1 ou superior instalado |
+
+> 💡 **Vale como regra geral, fora deste projeto:** o Hilt costuma ficar uma geração atrás do Kotlin. Checar a compatibilidade **antes** de subir a versão do Kotlin em qualquer projeto que use Hilt.
+
+### 5.4. Integração NDK do iPerf3 (`:core:iperf-ndk`)
 * Compilação do `libiperf` via CMake como biblioteca compartilhada (`.so`) para `arm64-v8a` e `armeabi-v7a` (contornando a restrição W^X / SELinux do Android 10+).
 * Ponte JNI (`iperf_jni.cpp`) invocando diretamente a API C (`iperf_new_test()`, `iperf_run_client()`).
 * Callback de intervalo (500 ms / 1 s) enviado via JNI para um `callbackFlow` em Kotlin, alimentando o gráfico sem bloquear a *Main Thread*.
 
-### 5.4. Ponte ADB (`:core:engineering-bridge`)
+### 5.5. Ponte ADB (`:core:engineering-bridge`)
 * **Transporte:** `adb reverse tcp:9090 tcp:9090` → App conecta em `ws://127.0.0.1:9090` (funciona mesmo quando o Wi-Fi do celular é desconectado durante o teste).
 * **Agente Python no Host (`bridge_agent.py`):**
   * Lê `adb logcat -v epoch` filtrado (`wpa_supplicant`, `WifiService`, `WifiSarManager`, `SoftApManager`).
   * Executa polling leve de `adb shell dumpsys wifi` (SAR/TDLS/MHS) e `adb shell ip neigh`.
   * Envia eventos estruturados em JSON via WebSocket para o app.
-* **Motor da Timeline:** Todos os coletores carimbam eventos com `System.currentTimeMillis()` (UTC ms) + `SystemClock.elapsedRealtimeNanos()`, fundidos via `merge()` no `ForegroundService` e entregues à UI com throttling de 250 ms.
+* **Motor da Timeline:** Todos os coletores carimbam eventos com `System.currentTimeMillis()` (UTC ms) + `SystemClock.elapsedRealtimeNanos()`, fundidos via `merge()` no `ForegroundService` e entregues à UI com throttling de 250 ms. A fonte única dos carimbos é `Clocks.kt` em `:core:network-sdk`, que lê os dois relógios quase no mesmo instante; o par é modelado como `EventClock(utcMs, elapsedNanos)` em `:core:model`.
 
 ---
 
@@ -144,3 +221,26 @@ WiFiLens/
 | :--- | :--- | :--- |
 | **Wireshark** | Captura L3/L4 via `VpnService` (estilo PCAPdroid) → exporta `.pcapng` local (útil para IPv4/v6 e DNS). | App atua como controle remoto: ao iniciar a sessão, o agente Python dispara `tshark` em placa Wi-Fi em **Modo Monitor (OTA)** ou `tcpdump`, gerando `.pcapng` sincronizado com a Timeline. |
 | **Nmap** | TCP Connect Scan (`-sT`) e descoberta básica via Kotlin Coroutines ou binário empacotado em `jniLibs`. | Agente Python executa Nmap completo no host (`-sS`, `-O`, `-sV`, NSE) com saída XML (`-oX -`) convertida em JSON para exibição de topologia e portas no app. |
+
+---
+
+## 7. Histórico de Alinhamento
+
+Esta especificação descreve o **alvo**. Quando o código diverge dela, uma de duas coisas acontece: a especificação é corrigida (se a realidade estiver certa) ou abre-se uma tarefa de dívida técnica (se o código estiver errado). O registro fica aqui.
+
+| Data | Commit | O que mudou | Origem |
+| :--- | :--- | :--- | :--- |
+| 2026-12-09 | `ae4b7d3` | `RNF-01` passou de `compileSdk 35/36` / `targetSdk 35` para **`compileSdk 37` / `targetSdk 36`**, com a distinção explícita entre piso contratual (`minSdk 30`) e teto flexível | Tarefa `E9.6` |
+| 2026-12-09 | `ae4b7d3` | Criadas as §5.3.1 (versões fixadas) e §5.3.2 (travas de Kotlin e Compose BOM) | Tarefa `E9.6` |
+| 2026-12-09 | `ae4b7d3` | §5.2 ganhou nota de estado real dos módulos e o registro do `TelemetryEngine` em `:app` | Tarefa `E9.6` |
+| 2026-12-09 | `ae4b7d3` | §5.5 passou a nomear `Clocks.kt` e `EventClock` como a implementação da decisão `D6` | Tarefa `E9.6` |
+
+### Divergências conhecidas e **não** resolvidas aqui
+
+Estas permanecem como dívida no [Backlog v2](BACKLOG.md) — a especificação continua certa e o código é que precisa alcançá-la:
+
+| Item | Especificação | Código hoje | Tarefa |
+| :--- | :--- | :--- | :---: |
+| Gráfico da Timeline (`RF-30`, decisão `D3`) | Vico com marcadores verticais de evento | `Canvas` próprio, sem marcadores | `E2.2` |
+| Leitura do link ativo | — | `getConnectionInfo()`, deprecado desde o Android 12 | `E9.4` |
+| Marcação manual (`RF-31`) | Grava timestamp na timeline | Não persiste sem sessão ativa | `E9.3` |

@@ -8,7 +8,7 @@ root) e Modo Engenharia (ponte ADB, ainda não implementado).
 
 **Antes de planejar qualquer feature, leia:**
 - [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) — requisitos `RF-01..RF-32` e `RNF-01..RNF-04`
-- [`docs/BACKLOG.md`](docs/BACKLOG.md) — épicos `E0–E8`, decisões `D1–D6`, riscos `R1–R5`
+- [`docs/BACKLOG.md`](docs/BACKLOG.md) — épicos `E0–E10`, decisões `D1–D13`, riscos `R1–R10`
 
 Referencie sempre o identificador (`RF-09`, `E4.2`, `D4`) ao descrever trabalho.
 
@@ -119,6 +119,8 @@ Fechados: `E0.2`–`E0.8`, `E1.1`–`E1.6`, `E2.1`, `E2.3`, `E2.4`.
   evento. A dependência do Vico está declarada e **não usada**.
 - `E2.5` — nenhum perfilamento de CPU feito.
 - `E3`–`E8` — não iniciados. NDK e CMake não estão instalados nesta máquina.
+- `E9` (dívidas técnicas) e `E10` (validação em hardware real) — abertos; só `E9.6`
+  (alinhamento da especificação ao build real) está fechado.
 
 **Validado só em emulador** (API 37): link L2, pilha IP, ping v4/v6, scan, timeline, export
 CSV/JSON, ciclo do ForegroundService.
