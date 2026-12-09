@@ -23,6 +23,8 @@ WiFiLens/
 │   ├── active-tests/             # Runner iPerf3, Ping v4/v6 paralelo, COEX (BLE) e Stress Loops
 │   └── proximity/                # Telas de controle para Wi-Fi Aware (NAN), P2P e RTT
 ├── host-bridge/                  # Agente Python (bridge_agent.py) para Modo Engenharia via ADB
+├── tools/
+│   └── gerar-espelhos.py         # Gera os espelhos de docs/ a partir do Databook (Obsidian)
 └── docs/
     ├── SPECIFICATION.md          # Especificação Técnica e Arquitetura completa
     └── BACKLOG.md                # Backlog estruturado por épicos (E0–E10), decisões e riscos
@@ -43,6 +45,27 @@ WiFiLens/
 
 > ⚠️ Os dois arquivos em `docs/` são **espelhos gerados**. A fonte da verdade é o Databook
 > (Obsidian), vault `Databook`, pasta `Projetos/WiFiLens` — edite a nota original, não o espelho.
+
+### Regerar os espelhos
+
+```bash
+python3 tools/gerar-espelhos.py
+```
+
+O script lê as notas do vault e reescreve `docs/SPECIFICATION.md` e `docs/BACKLOG.md`
+(remove o frontmatter, resolve os wikilinks e insere o cabeçalho de espelho). Ele não
+assume que o vault existe: se não encontrar a pasta, para com mensagem em vez de gerar
+arquivo vazio.
+
+| Opção | Variável de ambiente | Padrão |
+| :--- | :--- | :--- |
+| `--vault` | `WIFILENS_VAULT` | `~/Databook/Projetos/WiFiLens` |
+| `--out` | `WIFILENS_DOCS` | `docs/` deste repositório |
+| `--ref-commit` | `WIFILENS_REF_COMMIT` | `ae4b7d3` |
+| `--data` | — | hoje |
+
+`--ref-commit` é o commit **de código** ao qual a documentação foi alinhada — não o `HEAD`,
+já que o commit que publica o espelho vem depois dele.
 
 ## Como construir
 

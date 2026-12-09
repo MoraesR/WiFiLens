@@ -12,6 +12,11 @@ root) e Modo Engenharia (ponte ADB, ainda não implementado).
 
 Referencie sempre o identificador (`RF-09`, `E4.2`, `D4`) ao descrever trabalho.
 
+**Os dois arquivos em `docs/` são espelhos gerados** do Databook (Obsidian), vault
+`Databook`, pasta `Projetos/WiFiLens`. Não edite o espelho: altere a nota original e rode
+`python3 tools/gerar-espelhos.py`. Marcar uma tarefa do backlog como feita é edição da
+nota, não do arquivo versionado.
+
 ---
 
 ## Comandos
